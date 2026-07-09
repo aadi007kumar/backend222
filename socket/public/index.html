@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <p id="hint" style="display:none;color:#b00020;font-family:Arial,sans-serif;"></p>
+    <input id="message" type="text" placeholder="Enter your message">
+    <button onclick="send()" id="send">Send</button>
+    <ul id="list"></ul>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        if (window.location.protocol === "file:") {
+            const hint = document.getElementById("hint");
+            hint.style.display = "block";
+            hint.textContent = "Open this app from http://localhost:3000 (not by double-clicking index.html).";
+        }
+
+        const socket = io(); //connect to server
+        function send(){
+            const input = document.getElementById("message");
+            const message = input.value;
+            if (!message.trim()) return;
+            socket.emit("send",message);
+            input.value = "";
+
+        }
+
+        document.getElementById("message").addEventListener("keydown", (event) => {
+            if (event.key === "Enter") send();
+        });
+
+        socket.on("message",(message)=>{
+            const list = document.getElementById("list");
+            const li = document.createElement("li");
+            li.textContent = message;
+            list.appendChild(li);
+        })
+    </script>
+</body>
+</html>
